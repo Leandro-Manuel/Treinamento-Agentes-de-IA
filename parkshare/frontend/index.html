@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ParkShare</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1>ParkShare</h1>
+      <p>Plataforma peer-to-peer de vagas de garagem ociosas. Escrow e acesso de portaria são simulados nesta fase (MVP).</p>
+    </div>
+    <div class="a11y-controls">
+      <div class="fs-group" role="group" aria-label="Tamanho do texto">
+        <button class="fs-btn" data-size="sm" aria-label="Texto pequeno">A-</button>
+        <button class="fs-btn" data-size="md" aria-label="Texto médio">A</button>
+        <button class="fs-btn" data-size="lg" aria-label="Texto grande">A+</button>
+      </div>
+      <button id="theme-toggle" class="ghost"></button>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <button data-tab="conta" class="active">Conta</button>
+  <button data-tab="anfitriao">Anfitrião</button>
+  <button data-tab="motorista">Motorista</button>
+</nav>
+
+<main>
+
+  <section id="tab-conta" class="tab active">
+    <div id="conta-deslogado" class="grid">
+      <div class="card">
+        <h3>Entrar</h3>
+        <form id="form-login">
+          <label>E-mail</label>
+          <input required type="email" name="email">
+          <label>Senha</label>
+          <input required type="password" name="senha">
+          <div class="err" id="err-login"></div>
+          <button class="primary" type="submit">Entrar</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Criar conta</h3>
+        <form id="form-registro">
+          <label>Nome</label>
+          <input required name="nome">
+          <label>E-mail</label>
+          <input required type="email" name="email">
+          <label>CPF</label>
+          <input required name="cpf" placeholder="000.000.000-00">
+          <label>Senha (mín. 8 caracteres)</label>
+          <input required type="password" name="senha" minlength="8">
+          <div class="err" id="err-registro"></div>
+          <button class="primary" type="submit">Criar conta</button>
+        </form>
+      </div>
+    </div>
+    <div id="conta-logado" class="card hidden">
+      <h3>Conta</h3>
+      <p class="meta">Autenticado como <strong id="conta-email"></strong>.</p>
+      <button class="ghost danger" id="btn-sair">Sair</button>
+    </div>
+  </section>
+
+  <section id="tab-anfitriao" class="tab">
+    <div id="anfitriao-bloqueado" class="state-msg">Faça login na aba "Conta" para cadastrar e gerenciar vagas.</div>
+    <div id="anfitriao-conteudo" class="hidden">
+      <div class="grid">
+        <div class="card">
+          <h3>Cadastrar vaga</h3>
+          <form id="form-vaga">
+            <div class="row">
+              <div><label>Latitude</label><input required type="number" step="any" name="latitude" placeholder="-8.05"></div>
+              <div><label>Longitude</label><input required type="number" step="any" name="longitude" placeholder="-34.9"></div>
+            </div>
+            <label>Tamanho do veículo aceito</label>
+            <select name="tamanho_suportado">
+              <option value="pequeno">Pequeno</option>
+              <option value="medio" selected>Médio</option>
+              <option value="grande">Grande</option>
+            </select>
+            <label>URL da foto</label>
+            <input required name="foto" placeholder="https://...">
+            <div class="row">
+              <div><label>Disponível a partir de</label><input required type="datetime-local" name="janela_inicio"></div>
+              <div><label>Disponível até</label><input required type="datetime-local" name="janela_fim"></div>
+            </div>
+            <div class="err" id="err-vaga"></div>
+            <button class="primary" type="submit">Cadastrar vaga</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Minhas vagas</h3>
+          <div id="lista-minhas-vagas"><div class="state-msg">Carregando…</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-motorista" class="tab">
+    <div id="motorista-bloqueado" class="state-msg">Faça login na aba "Conta" para buscar e reservar vagas.</div>
+    <div id="motorista-conteudo" class="hidden">
+      <div class="grid">
+        <div class="card">
+          <h3>Buscar vaga</h3>
+          <form id="form-busca">
+            <div class="row">
+              <div><label>Latitude</label><input required type="number" step="any" name="latitude" placeholder="-8.05"></div>
+              <div><label>Longitude</label><input required type="number" step="any" name="longitude" placeholder="-34.9"></div>
+            </div>
+            <div class="row">
+              <div><label>Raio (km)</label><input type="number" step="any" name="raio_km" value="5"></div>
+              <div>
+                <label>Tamanho do veículo</label>
+                <select name="tamanho_veiculo">
+                  <option value="pequeno">Pequeno</option>
+                  <option value="medio" selected>Médio</option>
+                  <option value="grande">Grande</option>
+                </select>
+              </div>
+            </div>
+            <button class="primary" type="submit">Buscar</button>
+          </form>
+          <div id="lista-busca" style="margin-top: 0.875rem;"></div>
+        </div>
+        <div class="card">
+          <h3>Minhas reservas</h3>
+          <div id="lista-minhas-reservas"><div class="state-msg">Carregando…</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

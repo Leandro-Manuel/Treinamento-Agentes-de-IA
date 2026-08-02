@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ParkShare — MVP</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-2: #1f232c;
+    --border: #2a2f3a;
+    --text: #e6e8ec;
+    --muted: #9aa2b1;
+    --accent: #4f8cff;
+    --accent-2: #2fd07a;
+    --danger: #ff5c5c;
+    --warn: #ffb84f;
+  }
+  :root[data-theme="light"] {
+    --bg: #f4f5f7;
+    --panel: #ffffff;
+    --panel-2: #eef0f4;
+    --border: #d7dbe2;
+    --text: #1a1d23;
+    --muted: #5b6472;
+    --accent: #2f6fed;
+    --accent-2: #1f9d5c;
+    --danger: #d93a3a;
+    --warn: #b8790a;
+  }
+  html.fs-sm { font-size: 87.5%; }
+  html.fs-md { font-size: 100%; }
+  html.fs-lg { font-size: 112.5%; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    padding: 1.25rem 1.5rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap; }
+  header h1 { margin: 0 0 0.25rem; font-size: 1.25rem; }
+  header p { margin: 0; color: var(--muted); font-size: 0.8125rem; max-width: 46rem; }
+  .a11y-controls { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+  .fs-group { display: flex; border: 1px solid var(--border); border-radius: 0.375rem; overflow: hidden; }
+  .fs-btn {
+    background: var(--panel-2); color: var(--text); border: none;
+    border-right: 1px solid var(--border);
+    padding: 0.375rem 0.625rem; cursor: pointer; font-size: 0.8125rem;
+  }
+  .fs-btn:last-child { border-right: none; }
+  .fs-btn.active { background: var(--accent); color: #fff; }
+  #theme-toggle { white-space: nowrap; }
+  nav {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0 1.5rem;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  nav button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    border-bottom: 2px solid transparent;
+  }
+  nav button.active { color: var(--text); border-bottom-color: var(--accent); }
+  main { padding: 1.25rem 1.5rem 3.75rem; max-width: 61.25rem; margin: 0 auto; }
+  section.tab { display: none; }
+  section.tab.active { display: block; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.625rem;
+    padding: 1rem;
+    margin-bottom: 0.875rem;
+  }
+  .card h3 { margin: 0 0 0.75rem; font-size: 0.9375rem; }
+  label { display: block; font-size: 0.75rem; color: var(--muted); margin: 0.625rem 0 0.25rem; }
+  input, select {
+    width: 100%;
+    padding: 0.5rem 0.625rem;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    color: var(--text);
+    font-size: 0.8125rem;
+  }
+  .row { display: flex; gap: 0.625rem; }
+  .row > * { flex: 1; }
+  .checks { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
+  .checks label {
+    display: flex; align-items: center; gap: 0.25rem;
+    margin: 0; padding: 0.25rem 0.5rem;
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 0.375rem;
+    font-size: 0.75rem; color: var(--text); cursor: pointer;
+  }
+  .checks input { width: auto; }
+  button.primary {
+    margin-top: 0.875rem;
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 0.625rem 0.875rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  button.primary:hover { filter: brightness(1.1); }
+  button.ghost {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    font-size: 0.75rem;
+  }
+  button.danger { border-color: var(--danger); color: var(--danger); }
+  .vaga-item, .reserva-item {
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    margin-bottom: 0.625rem;
+    background: var(--panel-2);
+  }
+  .vaga-item .top, .reserva-item .top {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 0.6875rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 1.25rem;
+    background: rgba(79,140,255,0.15);
+    color: var(--accent);
+    margin-right: 0.375rem;
+  }
+  .tag.status-reservado { background: rgba(255,184,79,0.15); color: var(--warn); }
+  .tag.status-em_andamento { background: rgba(79,140,255,0.15); color: var(--accent); }
+  .tag.status-finalizado { background: rgba(47,208,122,0.15); color: var(--accent-2); }
+  .tag.status-cancelado { background: rgba(255,92,92,0.15); color: var(--danger); }
+  .meta { color: var(--muted); font-size: 0.75rem; margin-top: 0.375rem; line-height: 1.6; }
+  .actions { display: flex; gap: 0.375rem; margin-top: 0.625rem; flex-wrap: wrap; }
+  .empty { color: var(--muted); font-size: 0.8125rem; padding: 1.25rem 0; text-align: center; }
+  .err { color: var(--danger); font-size: 0.75rem; margin-top: 0.375rem; min-height: 1rem; }
+  .log-item {
+    border-left: 3px solid var(--accent);
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.5rem;
+    background: var(--panel-2);
+    border-radius: 0 0.375rem 0.375rem 0;
+  }
+  .log-item .when { color: var(--muted); font-size: 0.6875rem; }
+  .log-item pre {
+    margin: 0.375rem 0 0;
+    font-size: 0.6875rem;
+    background: #0b0d11;
+    padding: 0.5rem;
+    border-radius: 0.375rem;
+    overflow-x: auto;
+    color: #8fd6ff;
+  }
+  .top-actions { display: flex; justify-content: flex-end; margin-bottom: 0.5rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1>ParkShare — MVP</h1>
+      <p>Plataforma peer-to-peer de vagas ociosas. Dados salvos apenas no navegador (localStorage) — sem backend real.</p>
+    </div>
+    <div class="a11y-controls">
+      <div class="fs-group" role="group" aria-label="Tamanho do texto">
+        <button class="fs-btn" data-size="sm" title="Texto pequeno" aria-label="Texto pequeno">A-</button>
+        <button class="fs-btn" data-size="md" title="Texto médio" aria-label="Texto médio">A</button>
+        <button class="fs-btn" data-size="lg" title="Texto grande" aria-label="Texto grande">A+</button>
+      </div>
+      <button id="theme-toggle" class="ghost" title="Alternar tema"></button>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <button data-tab="anfitriao" class="active">Anfitrião</button>
+  <button data-tab="motorista">Motorista</button>
+  <button data-tab="log">Log do Sistema</button>
+</nav>
+
+<main>
+
+  <section id="tab-anfitriao" class="tab active">
+    <div class="top-actions"><button class="ghost danger" onclick="resetarDados()">Resetar dados</button></div>
+    <div class="grid">
+      <div class="card">
+        <h3>Cadastrar vaga</h3>
+        <form id="form-vaga">
+          <label>Apelido da vaga</label>
+          <input required name="apelido" placeholder="Ex: Garagem Ed. Aurora - Vaga 12">
+          <label>Endereço / bairro</label>
+          <input required name="endereco" placeholder="Ex: Rua das Flores, 200 - Boa Viagem">
+          <div class="row">
+            <div>
+              <label>Tamanho do veículo aceito</label>
+              <select name="tamanho">
+                <option value="P">Pequeno</option>
+                <option value="M" selected>Médio</option>
+                <option value="G">Grande</option>
+              </select>
+            </div>
+            <div>
+              <label>Preço por hora (R$)</label>
+              <input required name="preco" type="number" min="1" step="0.5" value="6">
+            </div>
+          </div>
+          <label>Dias disponíveis</label>
+          <div class="checks">
+            <label><input type="checkbox" name="dias" value="Seg" checked> Seg</label>
+            <label><input type="checkbox" name="dias" value="Ter" checked> Ter</label>
+            <label><input type="checkbox" name="dias" value="Qua" checked> Qua</label>
+            <label><input type="checkbox" name="dias" value="Qui" checked> Qui</label>
+            <label><input type="checkbox" name="dias" value="Sex" checked> Sex</label>
+            <label><input type="checkbox" name="dias" value="Sab"> Sáb</label>
+            <label><input type="checkbox" name="dias" value="Dom"> Dom</label>
+          </div>
+          <div class="row">
+            <div>
+              <label>Disponível a partir de</label>
+              <input required name="horaInicio" type="time" value="08:00">
+            </div>
+            <div>
+              <label>Disponível até</label>
+              <input required name="horaFim" type="time" value="18:00">
+            </div>
+          </div>
+          <div class="err" id="err-vaga"></div>
+          <button class="primary" type="submit">Cadastrar vaga</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Minhas vagas</h3>
+        <div id="lista-vagas"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-motorista" class="tab">
+    <div class="grid">
+      <div class="card">
+        <h3>Buscar vaga</h3>
+        <label>Localização (texto livre)</label>
+        <input id="busca-texto" placeholder="Ex: Boa Viagem">
+        <label>Tamanho do veículo</label>
+        <select id="busca-tamanho">
+          <option value="">Qualquer</option>
+          <option value="P">Pequeno</option>
+          <option value="M">Médio</option>
+          <option value="G">Grande</option>
+        </select>
+        <label>Dia da reserva</label>
+        <select id="busca-dia">
+          <option value="">Qualquer</option>
+          <option>Seg</option><option>Ter</option><option>Qua</option>
+          <option>Qui</option><option>Sex</option><option>Sab</option><option>Dom</option>
+        </select>
+        <button class="primary" onclick="renderBusca()">Buscar</button>
+        <div id="lista-busca" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="card">
+        <h3>Minhas reservas</h3>
+        <div id="lista-reservas"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-log" class="tab">
+    <div class="card">
+      <h3>Eventos do sistema</h3>
+      <div id="lista-log"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const STORAGE_KEY = 'parkshare_mvp_v1';
+
+function loadData() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) return JSON.parse(raw);
+  return { vagas: [], reservas: [], log: [] };
+}
+function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+function resetarDados() {
+  if (!confirm('Apagar todos os dados locais do MVP?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  data = loadData();
+  renderAll();
+}
+
+let data = loadData();
+
+function uid() { return Math.random().toString(36).slice(2, 9); }
+function agora() { return new Date(); }
+function fmtHora(d) { return d.toTimeString().slice(0,5); }
+function fmtDataHora(d) { return d.toLocaleString('pt-BR'); }
+
+function addLog(tipo, mensagem, payload) {
+  data.log.unshift({ id: uid(), tipo, mensagem, payload: payload || null, quando: agora().toISOString() });
+  saveData();
+  renderLog();
+}
+
+// ---------- Acessibilidade: tamanho de texto e tema ----------
+function aplicarTamanhoFonte(tam) {
+  document.documentElement.classList.remove('fs-sm', 'fs-md', 'fs-lg');
+  document.documentElement.classList.add('fs-' + tam);
+  document.querySelectorAll('.fs-btn').forEach(b => b.classList.toggle('active', b.dataset.size === tam));
+  localStorage.setItem('parkshare_fontsize', tam);
+}
+document.querySelectorAll('.fs-btn').forEach(b => {
+  b.addEventListener('click', () => aplicarTamanhoFonte(b.dataset.size));
+});
+
+function aplicarTema(tema) {
+  document.documentElement.setAttribute('data-theme', tema);
+  document.getElementById('theme-toggle').textContent = tema === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro';
+  localStorage.setItem('parkshare_theme', tema);
+}
+document.getElementById('theme-toggle').addEventListener('click', () => {
+  const atual = document.documentElement.getAttribute('data-theme') || 'dark';
+  aplicarTema(atual === 'dark' ? 'light' : 'dark');
+});
+
+aplicarTamanhoFonte(localStorage.getItem('parkshare_fontsize') || 'md');
+aplicarTema(localStorage.getItem('parkshare_theme') || 'dark');
+
+// ---------- Tabs ----------
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('section.tab').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'motorista') renderBusca();
+  });
+});
+
+// ---------- Validações ----------
+function validarCPF(cpf) {
+  const digits = (cpf || '').replace(/\D/g, '');
+  return digits.length === 11;
+}
+function validarPlaca(placa) {
+  const p = (placa || '').replace(/[\s-]/g, '').toUpperCase();
+  return /^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(p);
+}
+
+// ---------- Anfitrião: cadastro de vagas ----------
+document.getElementById('form-vaga').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const dias = Array.from(f.querySelectorAll('input[name="dias"]:checked')).map(c => c.value);
+  const errEl = document.getElementById('err-vaga');
+  if (dias.length === 0) { errEl.textContent = 'Selecione ao menos um dia disponível.'; return; }
+  if (f.horaFim.value <= f.horaInicio.value) { errEl.textContent = 'Horário final deve ser depois do inicial.'; return; }
+  errEl.textContent = '';
+
+  const vaga = {
+    id: uid(),
+    apelido: f.apelido.value.trim(),
+    endereco: f.endereco.value.trim(),
+    tamanho: f.tamanho.value,
+    precoHora: parseFloat(f.preco.value),
+    dias,
+    horaInicio: f.horaInicio.value,
+    horaFim: f.horaFim.value,
+  };
+  data.vagas.push(vaga);
+  saveData();
+  addLog('vaga_cadastrada', `Vaga "${vaga.apelido}" cadastrada.`);
+  f.reset();
+  // restaura defaults de dias/preço após reset
+  f.querySelectorAll('input[name="dias"]').forEach(c => {
+    c.checked = ['Seg','Ter','Qua','Qui','Sex'].includes(c.value);
+  });
+  f.preco.value = 6;
+  f.horaInicio.value = '08:00';
+  f.horaFim.value = '18:00';
+  renderVagas();
+});
+
+function removerVaga(id) {
+  if (!confirm('Remover esta vaga? Reservas existentes não serão apagadas.')) return;
+  data.vagas = data.vagas.filter(v => v.id !== id);
+  saveData();
+  addLog('vaga_removida', 'Vaga removida pelo anfitrião.');
+  renderVagas();
+}
+
+function renderVagas() {
+  const el = document.getElementById('lista-vagas');
+  if (data.vagas.length === 0) { el.innerHTML = '<div class="empty">Nenhuma vaga cadastrada ainda.</div>'; return; }
+  el.innerHTML = data.vagas.map(v => `
+    <div class="vaga-item">
+      <div class="top">
+        <div>
+          <strong>${v.apelido}</strong>
+          <div class="meta">${v.endereco}</div>
+        </div>
+        <button class="ghost danger" onclick="removerVaga('${v.id}')">Remover</button>
+      </div>
+      <div class="meta">
+        <span class="tag">Veículo: ${v.tamanho}</span>
+        <span class="tag">R$ ${v.precoHora.toFixed(2)}/h</span><br>
+        Dias: ${v.dias.join(', ')} · Janela: ${v.horaInicio}–${v.horaFim}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ---------- Motorista: busca e reserva ----------
+function renderBusca() {
+  const texto = document.getElementById('busca-texto').value.trim().toLowerCase();
+  const tamanho = document.getElementById('busca-tamanho').value;
+  const dia = document.getElementById('busca-dia').value;
+  const el = document.getElementById('lista-busca');
+
+  const resultado = data.vagas.filter(v => {
+    if (texto && !(v.apelido.toLowerCase().includes(texto) || v.endereco.toLowerCase().includes(texto))) return false;
+    if (tamanho && v.tamanho !== tamanho) return false;
+    if (dia && !v.dias.includes(dia)) return false;
+    return true;
+  });
+
+  if (resultado.length === 0) { el.innerHTML = '<div class="empty">Nenhuma vaga encontrada com esses filtros.</div>'; return; }
+
+  el.innerHTML = resultado.map(v => `
+    <div class="vaga-item">
+      <strong>${v.apelido}</strong>
+      <div class="meta">${v.endereco}</div>
+      <div class="meta">
+        <span class="tag">Veículo: ${v.tamanho}</span>
+        <span class="tag">R$ ${v.precoHora.toFixed(2)}/h</span><br>
+        Dias: ${v.dias.join(', ')} · Janela: ${v.horaInicio}–${v.horaFim}
+      </div>
+      <div class="actions">
+        <button class="primary" style="margin-top:0" onclick="abrirReserva('${v.id}')">Reservar</button>
+      </div>
+      <div id="form-reserva-${v.id}"></div>
+    </div>
+  `).join('');
+}
+
+function abrirReserva(vagaId) {
+  const v = data.vagas.find(x => x.id === vagaId);
+  const container = document.getElementById('form-reserva-' + vagaId);
+  if (container.innerHTML) { container.innerHTML = ''; return; }
+  container.innerHTML = `
+    <div class="card" style="margin-top:10px;">
+      <label>Seu nome</label>
+      <input id="mot-nome-${vagaId}" placeholder="Nome completo">
+      <div class="row">
+        <div><label>CPF</label><input id="mot-cpf-${vagaId}" placeholder="000.000.000-00"></div>
+        <div><label>Placa</label><input id="mot-placa-${vagaId}" placeholder="ABC1D23"></div>
+      </div>
+      <div class="row">
+        <div><label>Hora início</label><input id="mot-inicio-${vagaId}" type="time" value="${v.horaInicio}"></div>
+        <div><label>Hora fim</label><input id="mot-fim-${vagaId}" type="time" value="${v.horaFim}"></div>
+      </div>
+      <div class="err" id="err-reserva-${vagaId}"></div>
+      <button class="primary" onclick="confirmarReserva('${vagaId}')">Confirmar reserva</button>
+    </div>
+  `;
+}
+
+function confirmarReserva(vagaId) {
+  const v = data.vagas.find(x => x.id === vagaId);
+  const nome = document.getElementById(`mot-nome-${vagaId}`).value.trim();
+  const cpf = document.getElementById(`mot-cpf-${vagaId}`).value.trim();
+  const placa = document.getElementById(`mot-placa-${vagaId}`).value.trim();
+  const inicio = document.getElementById(`mot-inicio-${vagaId}`).value;
+  const fim = document.getElementById(`mot-fim-${vagaId}`).value;
+  const errEl = document.getElementById(`err-reserva-${vagaId}`);
+
+  if (!nome) { errEl.textContent = 'Informe o nome do motorista.'; return; }
+  if (!validarCPF(cpf)) { errEl.textContent = 'CPF inválido — regra de segurança exige CPF com 11 dígitos.'; return; }
+  if (!validarPlaca(placa)) { errEl.textContent = 'Placa inválida — use formato ABC1234 ou ABC1D23.'; return; }
+  if (fim <= inicio) { errEl.textContent = 'Hora fim deve ser depois da hora início.'; return; }
+  errEl.textContent = '';
+
+  const [hI, mI] = inicio.split(':').map(Number);
+  const [hF, mF] = fim.split(':').map(Number);
+  const horas = (hF + mF/60) - (hI + mI/60);
+  const valorBase = +(horas * v.precoHora).toFixed(2);
+  const codigoAcesso = Math.floor(100000 + Math.random() * 900000).toString();
+
+  const reserva = {
+    id: uid(),
+    vagaId: v.id,
+    vagaApelido: v.apelido,
+    motoristaNome: nome, cpf, placa,
+    horaInicioReservada: inicio, horaFimReservada: fim,
+    status: 'reservado',
+    codigoAcesso,
+    valorBase, penalidade: 0,
+    criadaEm: agora().toISOString(),
+    horaCheckin: null, horaCheckout: null,
+  };
+  data.reservas.push(reserva);
+  saveData();
+  addLog('reserva_criada', `Reserva criada para ${nome} na vaga "${v.apelido}". Valor retido em escrow: R$ ${valorBase}.`, {
+    evento: 'reserva.criada', reservaId: reserva.id, vaga: v.apelido, placa, janela: `${inicio}-${fim}`, escrow_retido: valorBase
+  });
+
+  document.getElementById('form-reserva-' + vagaId).innerHTML = '';
+  renderBusca();
+  renderReservas();
+}
+
+function iniciarReserva(id) {
+  const r = data.reservas.find(x => x.id === id);
+  r.status = 'em_andamento';
+  r.horaCheckin = agora().toISOString();
+  saveData();
+  addLog('acesso_liberado', `Código de acesso ${r.codigoAcesso} liberado para portaria — vaga "${r.vagaApelido}".`, {
+    evento: 'webhook.liberar_acesso', destino: 'sistema_portaria', placa: r.placa, codigo: r.codigoAcesso, reservaId: r.id
+  });
+  renderReservas();
+}
+
+function finalizarReserva(id) {
+  const r = data.reservas.find(x => x.id === id);
+  const checkout = agora();
+  r.horaCheckout = checkout.toISOString();
+
+  const [hF, mF] = r.horaFimReservada.split(':').map(Number);
+  const fimReservado = new Date(checkout);
+  fimReservado.setHours(hF, mF, 0, 0);
+
+  let penalidade = 0;
+  if (checkout > fimReservado) {
+    const minutosAtraso = Math.ceil((checkout - fimReservado) / 60000);
+    const valorMinuto = (r.valorBase / ((hF*60+mF) - minutosDoInicio(r))) || (r.valorBase / 60);
+    penalidade = +(minutosAtraso * valorMinuto * 1.5).toFixed(2);
+    addLog('overstay_penalidade', `Overstay de ${minutosAtraso} min na vaga "${r.vagaApelido}". Penalidade de R$ ${penalidade} aplicada e anfitrião notificado.`, {
+      evento: 'penalidade.overstay', reservaId: r.id, minutosAtraso, penalidade
+    });
+  }
+
+  r.penalidade = penalidade;
+  r.status = 'finalizado';
+  saveData();
+
+  const liberado = +(r.valorBase + penalidade).toFixed(2);
+  addLog('escrow_liberado', `Check-out confirmado. R$ ${liberado} liberado ao anfitrião da vaga "${r.vagaApelido}".`, {
+    evento: 'webhook.revogar_acesso', reservaId: r.id, escrow_liberado: liberado
+  });
+  renderReservas();
+}
+
+function minutosDoInicio(r) {
+  const [hI, mI] = r.horaInicioReservada.split(':').map(Number);
+  return hI*60+mI;
+}
+
+function cancelarReserva(id) {
+  const r = data.reservas.find(x => x.id === id);
+  if (!confirm('Cancelar esta reserva?')) return;
+
+  const agoraD = agora();
+  const [hI, mI] = r.horaInicioReservada.split(':').map(Number);
+  const inicioD = new Date(agoraD);
+  inicioD.setHours(hI, mI, 0, 0);
+  const minutosParaInicio = (inicioD - agoraD) / 60000;
+
+  let penalidade = 0;
+  if (minutosParaInicio < 60 && minutosParaInicio > -1e9) {
+    penalidade = +(r.valorBase * 0.3).toFixed(2);
+  }
+  r.status = 'cancelado';
+  r.penalidade = penalidade;
+  saveData();
+  addLog('reserva_cancelada', `Reserva cancelada na vaga "${r.vagaApelido}".` + (penalidade ? ` Penalidade de cancelamento tardio: R$ ${penalidade}.` : ' Sem penalidade (cancelamento antecipado).'), {
+    evento: 'reserva.cancelada', reservaId: r.id, penalidade
+  });
+  renderReservas();
+}
+
+function renderReservas() {
+  const el = document.getElementById('lista-reservas');
+  if (data.reservas.length === 0) { el.innerHTML = '<div class="empty">Nenhuma reserva ainda.</div>'; return; }
+  el.innerHTML = data.reservas.slice().reverse().map(r => `
+    <div class="reserva-item">
+      <div class="top">
+        <div>
+          <strong>${r.vagaApelido}</strong>
+          <div class="meta">${r.motoristaNome} · placa ${r.placa}</div>
+        </div>
+        <span class="tag status-${r.status}">${r.status.replace('_',' ')}</span>
+      </div>
+      <div class="meta">
+        Janela reservada: ${r.horaInicioReservada}–${r.horaFimReservada} · Base: R$ ${r.valorBase.toFixed(2)}
+        ${r.penalidade ? ` · Penalidade: R$ ${r.penalidade.toFixed(2)}` : ''}
+        <br>Código de acesso: <strong>${r.codigoAcesso}</strong>
+      </div>
+      <div class="actions">
+        ${r.status === 'reservado' ? `<button class="primary" style="margin-top:0" onclick="iniciarReserva('${r.id}')">Iniciar (check-in)</button><button class="ghost danger" onclick="cancelarReserva('${r.id}')">Cancelar</button>` : ''}
+        ${r.status === 'em_andamento' ? `<button class="primary" style="margin-top:0" onclick="finalizarReserva('${r.id}')">Finalizar (check-out)</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderLog() {
+  const el = document.getElementById('lista-log');
+  if (data.log.length === 0) { el.innerHTML = '<div class="empty">Nenhum evento registrado ainda.</div>'; return; }
+  el.innerHTML = data.log.map(l => `
+    <div class="log-item">
+      <div class="when">${fmtDataHora(new Date(l.quando))} · ${l.tipo}</div>
+      <div>${l.mensagem}</div>
+      ${l.payload ? `<pre>${JSON.stringify(l.payload, null, 2)}</pre>` : ''}
+    </div>
+  `).join('');
+}
+
+function renderAll() {
+  renderVagas();
+  renderBusca();
+  renderReservas();
+  renderLog();
+}
+
+renderAll();
+</script>
+
+</body>
+</html>

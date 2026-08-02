@@ -1,0 +1,14 @@
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+from ...config import get_settings
+
+
+def _make_engine():
+    settings = get_settings()
+    connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
+    return create_engine(settings.database_url, connect_args=connect_args)
+
+
+engine = _make_engine()
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
