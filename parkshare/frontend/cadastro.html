@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Criar conta — ParkShare</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div id="app-header"></div>
+
+<main class="auth-main">
+  <div class="card auth-card">
+    <h3>✨ Criar conta</h3>
+    <form id="form-registro">
+      <label>Nome</label>
+      <input required name="nome">
+      <label>E-mail</label>
+      <input required type="email" name="email">
+      <label>CPF</label>
+      <input required name="cpf" placeholder="000.000.000-00">
+      <label>Senha (mín. 8 caracteres)</label>
+      <input required type="password" name="senha" minlength="8">
+      <div class="err" id="err-registro"></div>
+      <button class="primary" type="submit">Criar conta</button>
+    </form>
+    <p class="meta">Já tem conta? <a href="login.html">Entrar</a></p>
+  </div>
+</main>
+
+<script type="module" src="js/pages/cadastro.js"></script>
+</body>
+</html>

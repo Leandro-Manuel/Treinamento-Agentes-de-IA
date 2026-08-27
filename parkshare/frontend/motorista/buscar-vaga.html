@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buscar vaga — ParkShare</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+
+<div id="app-header"></div>
+
+<main>
+  <h2 class="page-title">🔍 Buscar vaga</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Filtros</h3>
+      <form id="form-busca">
+        <div class="row">
+          <div><label>Latitude</label><input required type="number" step="any" name="latitude" placeholder="-8.05"></div>
+          <div><label>Longitude</label><input required type="number" step="any" name="longitude" placeholder="-34.9"></div>
+        </div>
+        <div class="row">
+          <div><label>Raio (km)</label><input type="number" step="any" name="raio_km" value="5"></div>
+          <div>
+            <label>Tamanho do veículo</label>
+            <select name="tamanho_veiculo">
+              <option value="pequeno">🚗 Pequeno</option>
+              <option value="medio" selected>🚙 Médio</option>
+              <option value="grande">🚐 Grande</option>
+            </select>
+          </div>
+        </div>
+        <button class="primary" type="submit">Buscar</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Resultados</h3>
+      <div id="lista-busca"><div class="state-msg"><span class="state-icon">📍</span>Informe uma localização e busque.</div></div>
+    </div>
+  </div>
+</main>
+
+<script type="module" src="../js/pages/motorista-buscar-vaga.js"></script>
+</body>
+</html>

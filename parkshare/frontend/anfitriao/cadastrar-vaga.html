@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cadastrar vaga — ParkShare</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+
+<div id="app-header"></div>
+
+<main>
+  <h2 class="page-title">➕ Cadastrar vaga</h2>
+  <div class="card" style="max-width: 32rem;">
+    <form id="form-vaga">
+      <div class="row">
+        <div><label>Latitude</label><input required type="number" step="any" name="latitude" placeholder="-8.05"></div>
+        <div><label>Longitude</label><input required type="number" step="any" name="longitude" placeholder="-34.9"></div>
+      </div>
+      <label>Tamanho do veículo aceito</label>
+      <select name="tamanho_suportado">
+        <option value="pequeno">🚗 Pequeno</option>
+        <option value="medio" selected>🚙 Médio</option>
+        <option value="grande">🚐 Grande</option>
+      </select>
+      <label>URL da foto</label>
+      <input required name="foto" placeholder="https://...">
+      <div class="row">
+        <div><label>Disponível a partir de</label><input required type="datetime-local" name="janela_inicio"></div>
+        <div><label>Disponível até</label><input required type="datetime-local" name="janela_fim"></div>
+      </div>
+      <div class="err" id="err-vaga"></div>
+      <button class="primary" type="submit">Cadastrar vaga</button>
+    </form>
+  </div>
+</main>
+
+<script type="module" src="../js/pages/anfitriao-cadastrar-vaga.js"></script>
+</body>
+</html>

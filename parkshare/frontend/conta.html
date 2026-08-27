@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minha conta — ParkShare</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div id="app-header"></div>
+
+<main class="auth-main">
+  <div class="card auth-card">
+    <h3>👤 Minha conta</h3>
+    <p class="meta">Autenticado como <strong id="conta-email"></strong>.</p>
+    <div class="actions">
+      <a class="ghost" href="anfitriao/index.html">🅿️ Painel do anfitrião</a>
+      <a class="ghost" href="motorista/index.html">🚗 Painel do motorista</a>
+    </div>
+    <button class="ghost danger" id="btn-sair" style="margin-top: 1rem;">Sair</button>
+  </div>
+</main>
+
+<script type="module" src="js/pages/conta.js"></script>
+</body>
+</html>

@@ -151,3 +151,92 @@ def test_login_com_senha_incorreta_retorna_401(client):
         "/auth/login", json={"email": "usuario3@example.com", "senha": "senha-errada"}
     )
     assert resp.status_code == 401
+
+
+def _criar_vaga_e_reserva(client, email_anfitriao, email_motorista):
+    token_anfitriao = _registrar(client, email_anfitriao)
+    token_motorista = _registrar(client, email_motorista)
+
+    inicio = AGORA + timedelta(days=2)
+    fim = inicio + timedelta(hours=8)
+    resp = client.post(
+        "/vagas",
+        headers=_auth(token_anfitriao),
+        json={
+            "latitude": -8.05,
+            "longitude": -34.9,
+            "tamanho_suportado": "medio",
+            "fotos": ["foto.jpg"],
+            "janelas_disponibilidade": [{"inicio": inicio.isoformat(), "fim": fim.isoformat()}],
+        },
+    )
+    assert resp.status_code == 201, resp.text
+    vaga_id = resp.json()["id"]
+
+    reserva_inicio = inicio + timedelta(hours=1)
+    reserva_fim = reserva_inicio + timedelta(hours=1)
+    resp = client.post(
+        "/reservas",
+        headers=_auth(token_motorista),
+        json={
+            "vaga_id": vaga_id,
+            "placa": "ABC1D23",
+            "tamanho_veiculo": "medio",
+            "inicio": reserva_inicio.isoformat(),
+            "fim": reserva_fim.isoformat(),
+            "valor": 50.0,
+        },
+    )
+    assert resp.status_code == 201, resp.text
+    return token_anfitriao, token_motorista, vaga_id, resp.json()["id"]
+
+
+def test_usuario_alheio_nao_pode_agir_sobre_reserva_ou_vaga_de_outrem(client):
+    _, _, vaga_id, reserva_id = _criar_vaga_e_reserva(
+        client, "anfitriao-idor@example.com", "motorista-idor@example.com"
+    )
+    token_motorista_alheio = _registrar(client, "motorista-alheio@example.com")
+    token_anfitriao_alheio = _registrar(client, "anfitriao-alheio@example.com")
+
+    resp = client.post(
+        f"/reservas/{reserva_id}/checkout", headers=_auth(token_motorista_alheio)
+    )
+    assert resp.status_code == 403
+
+    resp = client.post(
+        f"/reservas/{reserva_id}/no-show", headers=_auth(token_anfitriao_alheio)
+    )
+    assert resp.status_code == 403
+
+    resp = client.post(
+        f"/reservas/{reserva_id}/overstay",
+        headers=_auth(token_anfitriao_alheio),
+        json={"agora": (AGORA + timedelta(days=3)).isoformat(), "valor_hora": 10.0},
+    )
+    assert resp.status_code == 403
+
+    resp = client.post(
+        f"/reservas/{reserva_id}/acesso", headers=_auth(token_anfitriao_alheio)
+    )
+    assert resp.status_code == 403
+
+    resp = client.get(f"/reservas/vaga/{vaga_id}", headers=_auth(token_anfitriao_alheio))
+    assert resp.status_code == 403
+
+    resp = client.post(f"/vagas/{vaga_id}/ocupacao-indevida", headers=_auth(token_anfitriao_alheio))
+    assert resp.status_code == 403
+
+    # cancelar: mesmo com "ator" enviado pelo cliente, tem que bater com o dono real
+    resp = client.post(
+        f"/reservas/{reserva_id}/cancelar",
+        headers=_auth(token_motorista_alheio),
+        json={"ator": "motorista"},
+    )
+    assert resp.status_code == 403
+
+    resp = client.post(
+        f"/reservas/{reserva_id}/cancelar",
+        headers=_auth(token_anfitriao_alheio),
+        json={"ator": "anfitriao"},
+    )
+    assert resp.status_code == 403

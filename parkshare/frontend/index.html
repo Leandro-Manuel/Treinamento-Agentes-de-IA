@@ -3,144 +3,142 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ParkShare</title>
+<title>ParkShare — Vagas de garagem ociosas, perto de você</title>
+<meta name="description" content="Conecte-se a donos de vagas de garagem ociosas ou anuncie a sua. Reserva, acesso e pagamento organizados de ponta a ponta.">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/marketing.css">
 </head>
 <body>
 
-<header>
-  <div class="header-top">
-    <div>
-      <h1>ParkShare</h1>
-      <p>Plataforma peer-to-peer de vagas de garagem ociosas. Escrow e acesso de portaria são simulados nesta fase (MVP).</p>
-    </div>
-    <div class="a11y-controls">
-      <div class="fs-group" role="group" aria-label="Tamanho do texto">
-        <button class="fs-btn" data-size="sm" aria-label="Texto pequeno">A-</button>
-        <button class="fs-btn" data-size="md" aria-label="Texto médio">A</button>
-        <button class="fs-btn" data-size="lg" aria-label="Texto grande">A+</button>
-      </div>
-      <button id="theme-toggle" class="ghost"></button>
-    </div>
-  </div>
-</header>
+<div id="app-header"></div>
 
-<nav>
-  <button data-tab="conta" class="active">Conta</button>
-  <button data-tab="anfitriao">Anfitrião</button>
-  <button data-tab="motorista">Motorista</button>
-</nav>
+<main class="marketing">
 
-<main>
-
-  <section id="tab-conta" class="tab active">
-    <div id="conta-deslogado" class="grid">
-      <div class="card">
-        <h3>Entrar</h3>
-        <form id="form-login">
-          <label>E-mail</label>
-          <input required type="email" name="email">
-          <label>Senha</label>
-          <input required type="password" name="senha">
-          <div class="err" id="err-login"></div>
-          <button class="primary" type="submit">Entrar</button>
-        </form>
-      </div>
-      <div class="card">
-        <h3>Criar conta</h3>
-        <form id="form-registro">
-          <label>Nome</label>
-          <input required name="nome">
-          <label>E-mail</label>
-          <input required type="email" name="email">
-          <label>CPF</label>
-          <input required name="cpf" placeholder="000.000.000-00">
-          <label>Senha (mín. 8 caracteres)</label>
-          <input required type="password" name="senha" minlength="8">
-          <div class="err" id="err-registro"></div>
-          <button class="primary" type="submit">Criar conta</button>
-        </form>
+  <section class="hero">
+    <div class="hero-text">
+      <span class="eyebrow">🅿️ Compartilhamento de vagas</span>
+      <h1>Sua garagem vazia pode virar renda extra.<br>Sua próxima vaga pode estar na esquina.</h1>
+      <p class="lead">
+        O ParkShare conecta quem tem uma vaga de garagem ociosa a motoristas que precisam de um
+        lugar seguro pra estacionar — com reserva, acesso e pagamento organizados de ponta a ponta.
+      </p>
+      <div class="hero-ctas">
+        <a class="primary-cta" href="cadastro.html">Criar conta grátis</a>
+        <a class="secondary-cta" href="motorista/buscar-vaga.html">🔍 Já quero buscar uma vaga</a>
       </div>
     </div>
-    <div id="conta-logado" class="card hidden">
-      <h3>Conta</h3>
-      <p class="meta">Autenticado como <strong id="conta-email"></strong>.</p>
-      <button class="ghost danger" id="btn-sair">Sair</button>
+    <div class="hero-art">
+      <svg class="hero-illustration" viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustração de um carro estacionado em uma vaga de garagem, com placa de estacionamento e pin de localização">
+        <defs>
+          <linearGradient id="gradPlaca" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="var(--color-primary)"/>
+            <stop offset="100%" stop-color="var(--color-accent-warm)"/>
+          </linearGradient>
+        </defs>
+
+        <!-- vaga no chão -->
+        <rect x="40" y="270" width="400" height="18" rx="9" fill="var(--color-border)" opacity="0.6"/>
+        <line x1="60" y1="279" x2="120" y2="279" stroke="var(--color-muted)" stroke-width="4" stroke-linecap="round" stroke-dasharray="14 10"/>
+        <line x1="360" y1="279" x2="420" y2="279" stroke="var(--color-muted)" stroke-width="4" stroke-linecap="round" stroke-dasharray="14 10"/>
+
+        <!-- sombra do carro -->
+        <ellipse cx="230" cy="278" rx="120" ry="14" fill="var(--color-text)" opacity="0.08"/>
+
+        <!-- placa de estacionamento -->
+        <rect x="70" y="150" width="10" height="120" rx="5" fill="var(--color-muted)"/>
+        <rect x="35" y="88" width="80" height="70" rx="18" fill="url(#gradPlaca)"/>
+        <text x="75" y="135" font-family="-apple-system, Segoe UI, Roboto, Arial, sans-serif" font-size="42" font-weight="800" fill="#fff" text-anchor="middle">P</text>
+
+        <!-- carro -->
+        <g>
+          <path d="M120 250 C120 230 140 215 165 213 L180 190 C186 180 198 174 212 174 L268 174 C282 174 294 180 300 190 L316 213 C340 215 360 230 360 250 L360 258 C360 266 353 272 345 272 L318 272 C318 258 306 247 292 247 C278 247 266 258 266 272 L214 272 C214 258 202 247 188 247 C174 247 162 258 162 272 L135 272 C127 272 120 266 120 258 Z" fill="var(--color-accent-warm)"/>
+          <path d="M188 210 L198 192 C201 186 207 183 213 183 L267 183 C273 183 279 186 282 192 L292 210 Z" fill="var(--color-primary-soft)" opacity="0.9"/>
+          <line x1="240" y1="183" x2="240" y2="210" stroke="var(--color-accent-warm)" stroke-width="4"/>
+          <circle cx="145" cy="235" r="6" fill="#fff" opacity="0.9"/>
+
+          <circle cx="188" cy="272" r="24" fill="var(--color-text)" opacity="0.85"/>
+          <circle cx="188" cy="272" r="10" fill="var(--color-panel)"/>
+          <circle cx="292" cy="272" r="24" fill="var(--color-text)" opacity="0.85"/>
+          <circle cx="292" cy="272" r="10" fill="var(--color-panel)"/>
+        </g>
+
+        <!-- pin de localização flutuando -->
+        <g class="pin-float">
+          <path d="M400 70 C400 50 385 35 365 35 C345 35 330 50 330 70 C330 95 365 130 365 130 C365 130 400 95 400 70 Z" fill="var(--color-secondary)"/>
+          <circle cx="365" cy="68" r="14" fill="var(--color-panel)"/>
+        </g>
+
+        <!-- confetes decorativos -->
+        <circle cx="60" cy="60" r="6" fill="var(--color-warn)"/>
+        <circle cx="420" cy="190" r="5" fill="var(--color-primary)"/>
+        <circle cx="30" cy="200" r="4" fill="var(--color-secondary)"/>
+      </svg>
     </div>
   </section>
 
-  <section id="tab-anfitriao" class="tab">
-    <div id="anfitriao-bloqueado" class="state-msg">Faça login na aba "Conta" para cadastrar e gerenciar vagas.</div>
-    <div id="anfitriao-conteudo" class="hidden">
-      <div class="grid">
-        <div class="card">
-          <h3>Cadastrar vaga</h3>
-          <form id="form-vaga">
-            <div class="row">
-              <div><label>Latitude</label><input required type="number" step="any" name="latitude" placeholder="-8.05"></div>
-              <div><label>Longitude</label><input required type="number" step="any" name="longitude" placeholder="-34.9"></div>
-            </div>
-            <label>Tamanho do veículo aceito</label>
-            <select name="tamanho_suportado">
-              <option value="pequeno">Pequeno</option>
-              <option value="medio" selected>Médio</option>
-              <option value="grande">Grande</option>
-            </select>
-            <label>URL da foto</label>
-            <input required name="foto" placeholder="https://...">
-            <div class="row">
-              <div><label>Disponível a partir de</label><input required type="datetime-local" name="janela_inicio"></div>
-              <div><label>Disponível até</label><input required type="datetime-local" name="janela_fim"></div>
-            </div>
-            <div class="err" id="err-vaga"></div>
-            <button class="primary" type="submit">Cadastrar vaga</button>
-          </form>
-        </div>
-        <div class="card">
-          <h3>Minhas vagas</h3>
-          <div id="lista-minhas-vagas"><div class="state-msg">Carregando…</div></div>
-        </div>
+  <section class="benefits">
+    <h2>Por que usar o ParkShare?</h2>
+    <div class="benefit-grid">
+      <div class="benefit-card">
+        <span class="benefit-icon">💰</span>
+        <h3>Renda extra sem esforço</h3>
+        <p>Anuncie sua vaga nos horários em que ela fica parada e receba por isso.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">🔒</span>
+        <h3>Reserva com segurança</h3>
+        <p>Pagamento retido até a confirmação do check-out — ninguém fica no prejuízo.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">⚡</span>
+        <h3>Acesso liberado na hora certa</h3>
+        <p>Código de acesso gerado só durante a janela reservada, sem burocracia.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">📍</span>
+        <h3>Busca por proximidade</h3>
+        <p>Encontre vagas compatíveis com o tamanho do seu veículo, perto de onde você precisa.</p>
       </div>
     </div>
   </section>
 
-  <section id="tab-motorista" class="tab">
-    <div id="motorista-bloqueado" class="state-msg">Faça login na aba "Conta" para buscar e reservar vagas.</div>
-    <div id="motorista-conteudo" class="hidden">
-      <div class="grid">
-        <div class="card">
-          <h3>Buscar vaga</h3>
-          <form id="form-busca">
-            <div class="row">
-              <div><label>Latitude</label><input required type="number" step="any" name="latitude" placeholder="-8.05"></div>
-              <div><label>Longitude</label><input required type="number" step="any" name="longitude" placeholder="-34.9"></div>
-            </div>
-            <div class="row">
-              <div><label>Raio (km)</label><input type="number" step="any" name="raio_km" value="5"></div>
-              <div>
-                <label>Tamanho do veículo</label>
-                <select name="tamanho_veiculo">
-                  <option value="pequeno">Pequeno</option>
-                  <option value="medio" selected>Médio</option>
-                  <option value="grande">Grande</option>
-                </select>
-              </div>
-            </div>
-            <button class="primary" type="submit">Buscar</button>
-          </form>
-          <div id="lista-busca" style="margin-top: 0.875rem;"></div>
-        </div>
-        <div class="card">
-          <h3>Minhas reservas</h3>
-          <div id="lista-minhas-reservas"><div class="state-msg">Carregando…</div></div>
-        </div>
+  <section class="how-it-works">
+    <h2>Como funciona</h2>
+    <div class="steps-grid">
+      <div class="steps-col">
+        <h3>🅿️ Para anfitriões</h3>
+        <ol class="steps">
+          <li>Cadastre sua vaga com localização, fotos e horários disponíveis.</li>
+          <li>Receba pedidos de reserva de motoristas da região.</li>
+          <li>Acompanhe as reservas e receba após o check-out confirmado.</li>
+        </ol>
+        <a class="secondary-cta" href="cadastro.html">Anunciar minha vaga</a>
+      </div>
+      <div class="steps-col">
+        <h3>🚗 Para motoristas</h3>
+        <ol class="steps">
+          <li>Busque vagas disponíveis perto do seu destino.</li>
+          <li>Escolha uma vaga e reserve o período que precisar.</li>
+          <li>Chegue, use o código de acesso e estacione tranquilo.</li>
+        </ol>
+        <a class="secondary-cta" href="motorista/buscar-vaga.html">Buscar uma vaga</a>
       </div>
     </div>
+  </section>
+
+  <section class="final-cta">
+    <h2>Pronto pra começar?</h2>
+    <p>Leva menos de um minuto pra criar sua conta.</p>
+    <a class="primary-cta" href="cadastro.html">Criar conta grátis</a>
   </section>
 
 </main>
 
-<script type="module" src="js/main.js"></script>
+<footer class="site-footer">
+  <p>ParkShare — MVP acadêmico. Escrow e acesso de portaria são simulados nesta fase.</p>
+</footer>
+
+<script type="module" src="js/pages/landing.js"></script>
 </body>
 </html>

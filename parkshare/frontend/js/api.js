@@ -65,6 +65,7 @@ export const vagas = {
   cadastrar: (payload) => requisicao("/vagas", { method: "POST", body: payload, autenticado: true }),
   buscar: (params) => requisicao("/vagas", { params }),
   minhas: () => requisicao("/vagas/minhas", { autenticado: true }),
+  obter: (vagaId) => requisicao(`/vagas/${vagaId}`),
   registrarOcupacaoIndevida: (vagaId) =>
     requisicao(`/vagas/${vagaId}/ocupacao-indevida`, { method: "POST", autenticado: true }),
 };

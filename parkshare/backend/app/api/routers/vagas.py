@@ -2,24 +2,38 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from ...domain.exceptions import VagaNaoEncontradaError
+from ...domain.exceptions import DomainError, TransicaoInvalidaError, VagaNaoEncontradaError
 from ...domain.use_cases.buscar_vagas import BuscarVagas
 from ...domain.use_cases.cadastrar_vaga import CadastrarVaga, CadastrarVagaComando
 from ...domain.use_cases.listar_minhas_vagas import ListarMinhasVagas
+from ...domain.use_cases.obter_vaga import ObterVaga
 from ...domain.use_cases.registrar_ocupacao_indevida import RegistrarOcupacaoIndevida
 from ...domain.use_cases.reportar_vaga import ReportarVaga
 from ...domain.value_objects import Janela, Localizacao, TamanhoVeiculo
+from ...ports.repositories import VagaRepository
 from ..deps import (
     get_buscar_vagas,
     get_cadastrar_vaga,
     get_current_user_id,
     get_listar_minhas_vagas,
+    get_obter_vaga,
     get_registrar_ocupacao_indevida,
     get_reportar_vaga,
+    get_vaga_repository,
 )
 from ..schemas import JanelaRequest, VagaCreateRequest, VagaResponse
 
 router = APIRouter(prefix="/vagas", tags=["vagas"])
+
+_DOMAIN_ERROR_STATUS = {
+    VagaNaoEncontradaError: status.HTTP_404_NOT_FOUND,
+    TransicaoInvalidaError: status.HTTP_409_CONFLICT,
+}
+
+
+def _http_error(exc: DomainError) -> HTTPException:
+    codigo = _DOMAIN_ERROR_STATUS.get(type(exc), status.HTTP_400_BAD_REQUEST)
+    return HTTPException(status_code=codigo, detail=str(exc))
 
 
 def _to_response(vaga) -> VagaResponse:
@@ -80,6 +94,15 @@ def buscar(
     return [_to_response(v) for v in vagas]
 
 
+@router.get("/{vaga_id}", response_model=VagaResponse)
+def obter(vaga_id: int, use_case: ObterVaga = Depends(get_obter_vaga)):
+    try:
+        vaga = use_case.executar(vaga_id)
+    except DomainError as exc:
+        raise _http_error(exc) from exc
+    return _to_response(vaga)
+
+
 @router.post("/{vaga_id}/denunciar", response_model=VagaResponse)
 def denunciar(
     vaga_id: int,
@@ -88,19 +111,27 @@ def denunciar(
 ):
     try:
         vaga = use_case.executar(vaga_id)
-    except VagaNaoEncontradaError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except DomainError as exc:
+        raise _http_error(exc) from exc
     return _to_response(vaga)
 
 
 @router.post("/{vaga_id}/ocupacao-indevida", response_model=VagaResponse)
 def registrar_ocupacao_indevida(
     vaga_id: int,
-    _: int = Depends(get_current_user_id),
+    anfitriao_id: int = Depends(get_current_user_id),
     use_case: RegistrarOcupacaoIndevida = Depends(get_registrar_ocupacao_indevida),
+    vagas: VagaRepository = Depends(get_vaga_repository),
 ):
+    vaga_atual = vagas.buscar_por_id(vaga_id)
+    if vaga_atual is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"vaga {vaga_id} não encontrada")
+    if vaga_atual.anfitriao_id != anfitriao_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="vaga não pertence ao usuário autenticado"
+        )
     try:
         vaga = use_case.executar(vaga_id, datetime.now(timezone.utc))
-    except VagaNaoEncontradaError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except DomainError as exc:
+        raise _http_error(exc) from exc
     return _to_response(vaga)

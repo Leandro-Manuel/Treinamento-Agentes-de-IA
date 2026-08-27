@@ -1,3 +1,4 @@
+from datetime import timedelta
 from typing import Generator
 
 from fastapi import Depends, HTTPException, status
@@ -16,6 +17,7 @@ from ..adapters.payment.mock_payment_gateway import MockPaymentGateway
 from ..adapters.security.bcrypt_password_hasher import BcryptPasswordHasher
 from ..adapters.security.hmac_identity_masker import HmacIdentityMasker
 from ..adapters.security.jwt_auth import decodificar_token
+from ..adapters.security.login_rate_limiter import LoginRateLimiter
 from ..domain.use_cases.autenticar_usuario import AutenticarUsuario
 from ..domain.use_cases.buscar_vagas import BuscarVagas
 from ..domain.use_cases.cadastrar_vaga import CadastrarVaga
@@ -26,12 +28,22 @@ from ..domain.use_cases.gerar_acesso import GerarAcesso
 from ..domain.use_cases.listar_minhas_reservas import ListarMinhasReservas, ListarReservasDaVaga
 from ..domain.use_cases.listar_minhas_vagas import ListarMinhasVagas
 from ..domain.use_cases.marcar_no_show import MarcarNoShow
+from ..domain.use_cases.obter_vaga import ObterVaga
 from ..domain.use_cases.processar_overstay import ProcessarOverstay
 from ..domain.use_cases.registrar_ocupacao_indevida import RegistrarOcupacaoIndevida
 from ..domain.use_cases.registrar_usuario import RegistrarUsuario
 from ..domain.use_cases.reportar_vaga import ReportarVaga
 
 _bearer_scheme = HTTPBearer()
+
+_login_rate_limiter = LoginRateLimiter(
+    max_tentativas=config.get_settings().login_max_tentativas,
+    janela_bloqueio=timedelta(minutes=config.get_settings().login_janela_bloqueio_minutos),
+)
+
+
+def get_login_rate_limiter() -> LoginRateLimiter:
+    return _login_rate_limiter
 
 
 def get_db() -> Generator[Session, None, None]:
@@ -141,6 +153,10 @@ def get_processar_overstay(
     reservas: SqlAlchemyReservaRepository = Depends(get_reserva_repository),
 ) -> ProcessarOverstay:
     return ProcessarOverstay(reservas)
+
+
+def get_obter_vaga(vagas: SqlAlchemyVagaRepository = Depends(get_vaga_repository)) -> ObterVaga:
+    return ObterVaga(vagas)
 
 
 def get_listar_minhas_vagas(
